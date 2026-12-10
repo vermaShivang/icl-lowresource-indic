@@ -22,9 +22,13 @@ def main():
     ap.add_argument("--labels", default="configs/labels.yaml")
     ap.add_argument("--n-test", type=int)
     ap.add_argument("--out", default="results/runs.csv")
+    ap.add_argument("--seeds", type=int, nargs="+", help="override the config's seeds")
+    ap.add_argument("--models", nargs="+", help="override the config's models")
     a = ap.parse_args()
 
     c = yaml.safe_load(open(a.config, encoding="utf-8"))
+    c["seeds"] = a.seeds or c["seeds"]
+    c["models"] = a.models or c["models"]
     cov = coverage(c["langs"])
     langs = [l for l in c["langs"] if cov[l]]
     if len(langs) < len(c["langs"]):

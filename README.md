@@ -26,7 +26,7 @@ Does few-shot in-context learning (ICL) help or hurt **small language models (�
 | Phase | Work | Status |
 |---|---|---|
 | 0 | Setup and scoping: languages, models, seen/unseen table, logging | In progress — code ready, coverage checks need a run |
-| 1 | Replicate Pokharel et al. (BLOOM-560M, 0 vs 2 shots per class) | Code ready, not yet run |
+| 1 | Replicate Pokharel et al. (BLOOM-560M, 0 vs 2 shots per class), with and without calibration | Pilot done (n = 28); full run pending |
 | 2 | Tokenizer fertility per model and language | Code ready, not yet run |
 | 3 | Core ICL experiments (RQ1–RQ3) | Not started |
 | 4 | Ablations: label correctness, prompt language (RQ4) | Not started |
@@ -63,7 +63,11 @@ python scripts/run_icl.py --config configs/replication.yaml --n-test 20   # Phas
 python scripts/run_icl.py --config configs/replication.yaml               # Phase 1 full run
 ```
 
-Results append to `results/runs.csv`. The notebook `notebooks/01_replication_pokharel.ipynb` runs Phase 1 without cloning the repo.
+Results append to `results/runs.csv`; `python scripts/summarize.py --min-n 204` prints the language × (calibration, k) table.
+
+**Notebooks**
+- `notebooks/02_phase1_presentation.ipynb`: presentation-ready Phase 1 walkthrough (data, method, live example, results, charts). Set `MODE` to `load`, `quick` or `full`.
+- `notebooks/01_replication_pokharel.ipynb`: standalone Phase 1 replication without cloning the repo.
 
 ## Tests
 
