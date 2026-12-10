@@ -1,0 +1,16 @@
+# Phase 1b: same as replication.yaml with contextual calibration (Zhao et al., 2021).
+# 0-shot vs 2 demos per class (14 demos), English prompt and labels,
+# same demo sentences for every language, log-likelihood scoring, macro F1.
+
+name: p1_calib
+models: [bigscience/bloom-560m]
+langs: [eng_Latn, hin_Deva, bho_Deva, mai_Deva, mag_Deva, awa_Deva, hne_Deva]
+shots: [0, 2]          # demos PER CLASS
+strategy: random       # random | source (demos from demo_lang)
+demo_lang: same        # same = test language; or a code such as hin_Deva
+label_lang: en         # en | hi (see configs/labels.yaml)
+seeds: [42, 1, 2]     # demo choice and order; k=0 runs once
+norm: sum              # sum | mean (per-token) label log-prob
+dtype: float32         # float32 | float16 | bfloat16 (fp16 and fp32 scores match on BLOOM-560M)
+calib: cf             # none | cf (contextual calibration; keep none to match Pokharel et al.)
+batch: 7               # label sequences scored per forward pass

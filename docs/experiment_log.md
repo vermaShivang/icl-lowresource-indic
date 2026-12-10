@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-11 — English 2-shot collapse is label bias; calibration removes it (n = 28)
+
+Checks on the English 2-shot "travel" 93% result:
+
+- **Prompt format:** correct (14 demos as `Text:` / `Topic:` pairs, query ends at `Topic:`).
+- **Scores:** finite; with demos, label log-probs rise to about −1.6 to −6 (vs about −8 to −16 zero-shot), so the model has picked up the label space, but one label dominates.
+- **Contextual calibration (`calib: cf`):** removes the collapse.
+
+| Language | 0-shot, none | 0-shot, cf | 2-shot, none | 2-shot, cf |
+|---|---|---|---|---|
+| English | 0.493 | 0.382 | 0.038 | 0.344 |
+| Hindi | 0.405 | 0.434 | 0.177 | 0.320 |
+| Bhojpuri | 0.261 | 0.333 | 0.086 | 0.396 |
+| Maithili | 0.278 | 0.214 | 0.150 | 0.343 |
+| Magahi | 0.320 | 0.285 | 0.083 | 0.369 |
+| Awadhi | 0.308 | 0.364 | 0.139 | 0.324 |
+| Chhattisgarhi | 0.321 | 0.290 | 0.071 | 0.289 |
+
+- With calibration, 2-shot is at or above 0-shot for Bhojpuri, Maithili and Magahi, roughly level for Awadhi and Chhattisgarhi, and below for English and Hindi. Top-prediction share falls to 21–43%.
+- **Candidate finding (not yet supported):** part of the "few-shot hurts small models" effect in Pokharel et al. may be label bias that calibration removes. Needs the full 204-item test set, 3 seeds and more models; intervals at n = 28 overlap heavily.
+- Added `configs/p1_calib.yaml`, three seeds in both Phase 1 configs, and `scripts/summarize.py`.
+
 ## 2026-12-10 — Phase 1 smoke test passes the gate (n = 28, 4 per class)
 
 BLOOM-560M, float32, English prompt and labels, `calib: none`, seed 42. Macro F1 with 95% bootstrap CI:
