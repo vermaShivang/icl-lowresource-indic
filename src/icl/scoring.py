@@ -5,8 +5,8 @@ large vocabulary (250k for BLOOM, 256k for Gemma) does not fit in GPU memory for
 long few-shot prompts. Final logit soft-capping (Gemma 2) is applied when the
 model config defines it.
 
-Default dtype is float32: float16 can overflow to NaN, and NaN scores make every
-prediction the first label (np.argmax of an all-NaN row is 0).
+Default dtype is float32 for safety. score() raises on NaN/inf, because NaN scores
+would silently make every prediction the first label (np.argmax of an all-NaN row is 0).
 """
 
 import torch

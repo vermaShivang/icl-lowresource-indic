@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 COLS = ["ts", "run_id", "phase", "model", "lang", "k", "strategy", "demo_lang", "label_lang",
-        "norm", "seed", "n", "f1", "f1_lo", "f1_hi", "acc", "majority_f1", "top_pred", "top_share",
+        "norm", "calib", "seed", "n", "f1", "f1_lo", "f1_hi", "acc", "majority_f1", "top_pred", "top_share",
         "avg_tok", "over_ctx", "git_sha"]
 
 

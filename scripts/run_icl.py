@@ -12,7 +12,7 @@ import yaml
 
 from icl import log, metrics
 from icl.data import coverage, labels, load
-from icl.prompts import build, pick_ids, rows_by_id
+from icl.prompts import CF, build, pick_ids, rows_by_id, sample
 from icl.scoring import ctx_len, load_model, score
 
 
@@ -39,6 +39,7 @@ def main():
     vs = [verb[y] for y in labs]
     dl, strat = c.get("demo_lang", "same"), c.get("strategy", "random")
     norm, bs = c.get("norm", "sum"), c.get("batch", 7)
+    cal = c.get("calib", "none")          # none | cf (contextual calibration)
 
     for m in c["models"]:
         tok, mdl, dev = load_model(m, dtype=c.get("dtype", "float32"))
@@ -51,14 +52,18 @@ def main():
                 for lang in langs:
                     src = lang if dl == "same" else dl
                     demos = rows_by_id(load(src)["train"], ids)
-                    te = load(lang)["test"][: a.n_test]
+                    te = sample(load(lang)["test"], a.n_test, seed=0)
                     gold, pred, sc, ntok, over = [], [], [], [], 0
                     for r in te:
-                        pr = build(r["text"], demos, verb, f"{seed}-{r['index_id']}")
+                        o = f"{seed}-{r['index_id']}"
+                        pr = build(r["text"], demos, verb, o)
                         n = len(tok(pr)["input_ids"])
                         ntok.append(n)
                         over += n + 16 > L
                         s = score(tok, mdl, dev, pr, vs, norm, bs)
+                        if cal == "cf":   # same demos and order, content-free query
+                            cf = score(tok, mdl, dev, build(CF, demos, verb, o), vs, norm, bs)
+                            s = [u - v for u, v in zip(s, cf)]
                         sc.append(s)
                         pred.append(labs[int(np.argmax(s))])
                         gold.append(r["category"])
@@ -68,7 +73,7 @@ def main():
                     lo, hi = metrics.boot_ci(gold, pred, labs)
                     rid = log.run_id(c["name"], m, lang, k, strat, seed)
                     row = dict(run_id=rid, phase=c["name"], model=m, lang=lang, k=k, strategy=strat,
-                               demo_lang=src, label_lang=c.get("label_lang", "en"), norm=norm,
+                               demo_lang=src, label_lang=c.get("label_lang", "en"), norm=norm, calib=cal,
                                seed=seed, n=len(gold), f1=round(f1, 4), f1_lo=round(lo, 4),
                                f1_hi=round(hi, 4), acc=round(metrics.acc(gold, pred), 4),
                                majority_f1=round(metrics.majority_f1(gold, labs), 4),

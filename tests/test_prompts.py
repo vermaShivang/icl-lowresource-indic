@@ -1,6 +1,6 @@
 import pytest
 
-from icl.prompts import build, pick_ids, rows_by_id
+from icl.prompts import build, pick_ids, rows_by_id, sample
 
 LABS = ["health", "sports", "travel"]
 TRAIN = [dict(index_id=i, category=LABS[i % 3], text=f"t{i}") for i in range(30)]
@@ -46,3 +46,12 @@ def test_build_uses_verbaliser():
     hi = {"health": "स्वास्थ्य", "sports": "खेल", "travel": "यात्रा"}
     p = build("q", rows_by_id(TRAIN, [1]), hi, seed=0)
     assert "Topic: खेल" in p and "खेल, यात्रा" in p
+
+
+def test_sample_is_stratified_seeded_and_full_when_n_none():
+    rows = sorted(TRAIN, key=lambda r: r["category"])      # sorted like SIB-200 test
+    s = sample(rows, 9, seed=0)
+    assert len(s) == 9 and len({r["index_id"] for r in s}) == 9
+    assert all(sum(r["category"] == y for r in s) == 3 for y in LABS)
+    assert [r["index_id"] for r in s] == [r["index_id"] for r in sample(rows, 9, seed=0)]
+    assert sample(rows, None) == rows and len(sample(rows, 100)) == 30

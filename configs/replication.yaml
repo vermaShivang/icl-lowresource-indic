@@ -11,5 +11,6 @@ demo_lang: same        # same = test language; or a code such as hin_Deva
 label_lang: en         # en | hi (see configs/labels.yaml)
 seeds: [42]
 norm: sum              # sum | mean (per-token) label log-prob
-dtype: float32         # float32 | float16 | bfloat16; float16 gave NaN scores on BLOOM-560M
+dtype: float32         # float32 | float16 | bfloat16 (fp16 and fp32 scores match on BLOOM-560M)
+calib: none           # none | cf (contextual calibration; keep none to match Pokharel et al.)
 batch: 7               # label sequences scored per forward pass

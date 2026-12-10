@@ -14,6 +14,28 @@ def pick_ids(train, labels, k, seed):
     return ids
 
 
+def sample(rows, n, seed=0):
+    """Stratified, seeded subset: shuffle each class, then take classes round-robin.
+
+    SIB-200 test rows are sorted by category, so rows[:n] would be a single class.
+    """
+    if not n or n >= len(rows):
+        return list(rows)
+    rng, by = random.Random(seed), {}
+    for r in rows:
+        by.setdefault(r["category"], []).append(r)
+    qs = [by[y] for y in sorted(by)]
+    for q in qs:
+        rng.shuffle(q)
+    out, i = [], 0
+    while len(out) < n:
+        q = qs[i % len(qs)]
+        if q:
+            out.append(q.pop())
+        i += 1
+    return out
+
+
 def rows_by_id(rows, ids):
     m = {r["index_id"]: r for r in rows}
     miss = [i for i in ids if i not in m]
@@ -28,6 +50,9 @@ def head(verb):
 
 def fmt(text, y=None):
     return f"Text: {text}\nTopic:" + (f" {y}\n\n" if y is not None else "")
+
+
+CF = "N/A"   # content-free input for contextual calibration (Zhao et al., 2021)
 
 
 def build(x, demos, verb, seed):

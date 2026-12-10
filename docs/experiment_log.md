@@ -2,13 +2,19 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
-## 2026-12-10 — First Phase 1 smoke test failed (NaN scores)
+## 2026-12-10 — Smoke-test F1 near zero: biased test slice, not a scoring bug
+
+- `debug_score.py` showed float16 and float32 give finite, near-identical scores, so the earlier NaN diagnosis was **wrong**.
+- Real cause: SIB-200 test rows are sorted by category, so `--n-test 20` took the first 20 rows, all "science/technology". F1 values 0, 0.014 and 0.026 are exactly 0, 1 and 2 correct predictions out of 20 single-class items.
+- Second finding: zero-shot BLOOM-560M predicts "geography" for 60–90% of items, a label-prior bias. 2-shot shifts it towards "travel".
+- Fixes: `--n-test` now takes a seeded, stratified sample (`prompts.sample`); `debug_score.py` and notebook 01 also sample instead of slicing. New optional `calib: cf` (contextual calibration with an "N/A" query, Zhao et al. 2021); the replication keeps `calib: none` to match Pokharel et al.
+- Kept from the previous fix: float32 default, error on NaN/inf scores, `top_pred`/`top_share` logging.
+- Discard all smoke-test rows so far.
+
+## 2026-12-10 — First Phase 1 smoke test: F1 0.000–0.026 everywhere
 
 - Ran `run_icl.py --config configs/replication.yaml --n-test 20` on Colab T4, BLOOM-560M, float16.
-- Macro F1 was 0.000–0.026 for every language, including English. These exact values (0, 0.014, 0.026) equal the macro F1 of predicting "entertainment", the first label, for every item when 0, 1 or 2 gold items are "entertainment".
-- Diagnosis (to confirm with `scripts/debug_score.py`): label scores were NaN, and `np.argmax` of an all-NaN row returns 0. Likely cause: float16 overflow.
-- Fixes: default dtype float32 (config key `dtype`); `score()` now raises on non-finite scores; runs log `top_pred` and `top_share` and print a warning when one label takes over 90% of predictions; new `scripts/debug_score.py`.
-- Discard the rows from this run.
+- First diagnosis was NaN scores from float16 overflow; disproved in the next entry.
 
 ## 2026-12-10 — Repository set up (Phase 0 started)
 

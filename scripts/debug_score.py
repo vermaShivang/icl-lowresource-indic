@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 
 from icl.data import labels, load
-from icl.prompts import build
+from icl.prompts import build, sample
 from icl.scoring import load_model, score
 
 
@@ -30,7 +30,7 @@ def main():
     for dt in a.dtypes:
         tok, mdl, dev = load_model(a.model, dtype=dt)
         print(f"\n=== {a.model} dtype={dt} device={dev} ===")
-        for r in d["test"][: a.n]:
+        for r in sample(d["test"], a.n, seed=0):
             pr = build(r["text"], [], verb, 0)
             try:
                 s = score(tok, mdl, dev, pr, labs)
