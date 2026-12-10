@@ -4,17 +4,29 @@ Logits are computed only at label positions, because a full logits tensor over a
 large vocabulary (250k for BLOOM, 256k for Gemma) does not fit in GPU memory for
 long few-shot prompts. Final logit soft-capping (Gemma 2) is applied when the
 model config defines it.
+
+Default dtype is float32: float16 can overflow to NaN, and NaN scores make every
+prediction the first label (np.argmax of an all-NaN row is 0).
 """
 
 import torch
 
+DTYPES = {"float32": torch.float32, "float16": torch.float16, "bfloat16": torch.bfloat16}
 
-def load_model(name, dev=None, dt=None):
+
+def _from_pretrained(cls, name, dt):
+    import transformers
+    major, minor = (int(x) for x in transformers.__version__.split(".")[:2])
+    kw = {"dtype": dt} if (major, minor) >= (4, 56) else {"torch_dtype": dt}
+    return cls.from_pretrained(name, **kw)
+
+
+def load_model(name, dev=None, dtype="float32"):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     dev = dev or ("cuda" if torch.cuda.is_available() else "cpu")
-    dt = dt or (torch.float16 if dev == "cuda" else torch.float32)
+    dt = DTYPES[dtype] if dev == "cuda" else torch.float32
     tok = AutoTokenizer.from_pretrained(name)
-    mdl = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dt).to(dev).eval()
+    mdl = _from_pretrained(AutoModelForCausalLM, name, dt).to(dev).eval()
     return tok, mdl, dev
 
 
@@ -47,4 +59,6 @@ def score(tok, mdl, dev, prompt, labels, norm="sum", bs=7):
                 z = torch.tanh(z / cap) * cap
             lp = z.log_softmax(-1)[torch.arange(len(l)), torch.tensor(l, device=dev)]
             out.append((lp.mean() if norm == "mean" else lp.sum()).item())
+    if not all(torch.isfinite(torch.tensor(out))):
+        raise FloatingPointError(f"non-finite label scores {out}; use dtype: float32 in the config")
     return out

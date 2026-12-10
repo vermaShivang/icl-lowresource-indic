@@ -18,6 +18,7 @@
 | `norm` | `sum` or `mean` of label token log-probs |
 | `f1`, `f1_lo`, `f1_hi` | Macro F1 and its 95% bootstrap interval over test items |
 | `acc`, `majority_f1` | Accuracy; macro F1 of always predicting the most frequent label |
+| `top_pred`, `top_share` | Most frequent prediction and its share; above 0.9 means near-constant output, check the run |
 | `avg_tok`, `over_ctx` | Mean prompt length in tokens; items whose prompt exceeded the context window |
 
 Rows are appended, never overwritten. Re-running a config adds new rows; filter by `ts` or `git_sha`.

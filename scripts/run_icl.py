@@ -5,6 +5,7 @@
 """
 
 import argparse
+from collections import Counter
 
 import numpy as np
 import yaml
@@ -40,7 +41,7 @@ def main():
     norm, bs = c.get("norm", "sum"), c.get("batch", 7)
 
     for m in c["models"]:
-        tok, mdl, dev = load_model(m)
+        tok, mdl, dev = load_model(m, dtype=c.get("dtype", "float32"))
         L = ctx_len(mdl)
         for seed in c["seeds"]:
             for k in c["shots"]:
@@ -61,6 +62,8 @@ def main():
                         sc.append(s)
                         pred.append(labs[int(np.argmax(s))])
                         gold.append(r["category"])
+                    top, cnt = Counter(pred).most_common(1)[0]
+                    share = cnt / len(pred)
                     f1 = metrics.macro_f1(gold, pred, labs)
                     lo, hi = metrics.boot_ci(gold, pred, labs)
                     rid = log.run_id(c["name"], m, lang, k, strat, seed)
@@ -69,11 +72,14 @@ def main():
                                seed=seed, n=len(gold), f1=round(f1, 4), f1_lo=round(lo, 4),
                                f1_hi=round(hi, 4), acc=round(metrics.acc(gold, pred), 4),
                                majority_f1=round(metrics.majority_f1(gold, labs), 4),
-                               avg_tok=int(np.mean(ntok)), over_ctx=over)
+                               avg_tok=int(np.mean(ntok)), over_ctx=over,
+                               top_pred=top, top_share=round(share, 3))
                     log.append(row, a.out)
                     log.save_preds(rid, [r["index_id"] for r in te], gold, pred, sc)
+                    warn = "  <-- WARNING: near-constant predictions" if share > 0.9 else ""
                     print(f"{m.split('/')[-1]:16s} {lang:10s} k={k} seed={seed} "
-                          f"F1={f1:.3f} [{lo:.3f},{hi:.3f}] over_ctx={over}")
+                          f"F1={f1:.3f} [{lo:.3f},{hi:.3f}] top={top} ({share:.0%}) "
+                          f"over_ctx={over}{warn}")
         del mdl
         try:
             import torch
