@@ -1,0 +1,14 @@
+# Phase 1: replicate one slice of Pokharel et al. (AAAI 2025).
+# 0-shot vs 2 demos per class (14 demos), English prompt and labels,
+# same demo sentences for every language, log-likelihood scoring, macro F1.
+
+name: p1_replication
+models: [bigscience/bloom-560m]
+langs: [eng_Latn, hin_Deva, bho_Deva, mai_Deva, mag_Deva, awa_Deva, hne_Deva]
+shots: [0, 2]          # demos PER CLASS
+strategy: random       # random | source (demos from demo_lang)
+demo_lang: same        # same = test language; or a code such as hin_Deva
+label_lang: en         # en | hi (see configs/labels.yaml)
+seeds: [42]
+norm: sum              # sum | mean (per-token) label log-prob
+batch: 7               # label sequences scored per forward pass

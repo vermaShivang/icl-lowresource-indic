@@ -1,0 +1,21 @@
+# Verbalisers for the 7 SIB-200 topics. Keys are the dataset's label strings.
+# Phase 3 (RQ3) compares English and Hindi labels. Hindi wording should be
+# checked by a native speaker before the final runs.
+
+en:
+  science/technology: science/technology
+  travel: travel
+  politics: politics
+  sports: sports
+  health: health
+  entertainment: entertainment
+  geography: geography
+
+hi:
+  science/technology: विज्ञान/प्रौद्योगिकी
+  travel: यात्रा
+  politics: राजनीति
+  sports: खेल
+  health: स्वास्थ्य
+  entertainment: मनोरंजन
+  geography: भूगोल

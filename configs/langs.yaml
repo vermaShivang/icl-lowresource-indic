@@ -1,0 +1,22 @@
+# SIB-200 / Flores-200 language codes.
+# Coverage in the HF dataset is checked at runtime by scripts/check_coverage.py.
+
+target:            # truly low-resource, Hindi-related, Devanagari
+  - bho_Deva       # Bhojpuri
+  - mai_Deva       # Maithili
+  - mag_Deva       # Magahi
+  - awa_Deva       # Awadhi
+  - hne_Deva       # Chhattisgarhi
+
+reference:
+  - hin_Deva       # Hindi: high-resource anchor and demo source
+  - eng_Latn       # English: sanity check
+
+names:
+  bho_Deva: Bhojpuri
+  mai_Deva: Maithili
+  mag_Deva: Magahi
+  awa_Deva: Awadhi
+  hne_Deva: Chhattisgarhi
+  hin_Deva: Hindi
+  eng_Latn: English

@@ -1,0 +1,13 @@
+# Base (not instruction-tuned) checkpoints, so log-likelihood ICL is comparable.
+# gated: true -> accept the licence on Hugging Face and log in (huggingface-cli login) first.
+
+models:
+  - {id: bigscience/bloom-560m,  size_b: 0.56, gated: false, role: replication}
+  - {id: bigscience/bloomz-560m, size_b: 0.56, gated: false, role: replication}
+  - {id: facebook/xglm-564M,     size_b: 0.56, gated: false, role: replication}
+  - {id: Qwen/Qwen2.5-1.5B,      size_b: 1.5,  gated: false, role: main}
+  - {id: Qwen/Qwen2.5-3B,        size_b: 3.0,  gated: false, role: main}
+  - {id: meta-llama/Llama-3.2-1B, size_b: 1.2, gated: true,  role: main}
+  - {id: meta-llama/Llama-3.2-3B, size_b: 3.2, gated: true,  role: main}
+  - {id: google/gemma-2-2b,      size_b: 2.6,  gated: true,  role: main}
+  - {id: sarvamai/sarvam-1,      size_b: 2.0,  gated: false, role: main}

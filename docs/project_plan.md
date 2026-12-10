@@ -1,0 +1,78 @@
+# Project plan
+
+Eight phases over roughly eight weeks. Each phase ends with an output; gates mark where work stops until a check passes.
+
+## Phase 0 — Setup and scoping (week 1)
+
+- [x] Repository, configs, logging schema, unit tests
+- [x] Candidate languages and models listed (`configs/langs.yaml`, `configs/models.yaml`)
+- [ ] Run `scripts/check_coverage.py` and record which target languages SIB-200 has
+- [ ] Fill the seen/unseen table from model cards and papers (`docs/seen_unseen.md`)
+- [ ] Novelty check: 30 minutes on Google Scholar and the ACL Anthology for "small models + Indic dialects + ICL"
+
+**Output:** coverage table, verified seen/unseen table.
+
+## Phase 1 — Replication (week 1)
+
+- [ ] Smoke test: `scripts/run_icl.py --config configs/replication.yaml --n-test 20`
+- [ ] Full run on BLOOM-560M; optionally BLOOMZ-560M and XGLM-564M
+- [ ] Compare the 0-shot vs 2-shot trend with Pokharel et al. (Fig. 1 and Fig. 7)
+
+**Gate:** English and Hindi F1 clearly above random (≈0.14). If not, debug the pipeline before anything else.
+
+## Phase 2 — Data analysis (weeks 1–2)
+
+- [ ] `scripts/fertility.py` for all models
+- [ ] How many demos fit in each model's context window per language
+
+**Output:** fertility table.
+
+## Phase 3 — Core ICL experiments (weeks 2–3) — RQ1–RQ3
+
+- [ ] Shots: 0, 1, 2, 4 per class (as far as the context allows)
+- [ ] Demo strategies: random (target language), retrieved (LaBSE or multilingual-e5), Hindi demos for dialect test items, mixed Hindi + English
+- [ ] Label language: English vs Hindi (`configs/labels.yaml`; native-speaker check first)
+- [ ] Random-demo runs on 3 seeds
+
+**Output:** main results table.
+
+## Phase 4 — Ablations (week 4) — RQ4
+
+- [ ] Label correctness: gold vs random vs pseudo-labels
+- [ ] Instruction language: English vs Hindi
+
+## Phase 5 — Baselines (week 5) — RQ5
+
+- [ ] Majority class (already logged in every run as `majority_f1`)
+- [ ] XLM-R fine-tuned on English or Hindi, zero-shot transfer to dialects
+- [ ] Translate-test with NLLB-200 distilled 600M
+- [ ] LoRA on each small model with the 701 training sentences
+
+**Gate:** if XLM-R beats every ICL method, report it plainly; it is a finding, not a failure.
+
+## Phase 6 — Analysis (week 6)
+
+- [ ] Heatmap model × language × strategy
+- [ ] Bootstrap CIs (already in `runs.csv`); paired tests for key comparisons
+- [ ] Correlate F1 with fertility and with relatedness to Hindi
+- [ ] Confusion matrices
+
+## Phase 7 — Demo app (weeks 6–7)
+
+- [ ] Gradio app: input sentence, model and strategy, retrieved demos, label-probability bars
+- [ ] Results dashboard tab; host on Hugging Face Spaces
+
+## Phase 8 — Write-up (weeks 7–8)
+
+- [ ] Report: introduction, related work, method, experiments, results, limitations
+- [ ] Optional: DSPy prompt optimisation
+- [ ] Clean README, release code and results
+
+## Risks
+
+| Risk | Fallback |
+|---|---|
+| A target language is missing from SIB-200 | Drop it; four languages are enough |
+| Phase 3 run count too large for free GPUs | Cut to 3 models and 4 languages; keep all baselines |
+| Gated models (Llama, Gemma) not approved in time | Use Qwen2.5, Sarvam-1 and BLOOM first |
+| Hindi labels wrong or unnatural | Native-speaker review before RQ3 runs |
