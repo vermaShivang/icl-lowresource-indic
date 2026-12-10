@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-10 — Phase 1 smoke test passes the gate (n = 28, 4 per class)
+
+BLOOM-560M, float32, English prompt and labels, `calib: none`, seed 42. Macro F1 with 95% bootstrap CI:
+
+| Language | 0-shot | 2 per class | Top prediction (0-shot / 2-shot) |
+|---|---|---|---|
+| English | 0.493 [0.317, 0.595] | 0.038 [0.010, 0.067] | geography 50% / travel 93% |
+| Hindi | 0.405 [0.209, 0.528] | 0.177 [0.069, 0.271] | geography 43% / geography 61% |
+| Bhojpuri | 0.261 [0.087, 0.404] | 0.086 [0.019, 0.146] | geography 64% / geography 54% |
+| Maithili | 0.278 [0.116, 0.397] | 0.150 [0.057, 0.234] | geography 57% / travel 36% |
+| Magahi | 0.320 [0.153, 0.424] | 0.083 [0.018, 0.146] | geography 61% / geography 61% |
+| Awadhi | 0.308 [0.138, 0.417] | 0.139 [0.038, 0.228] | geography 68% / geography 43% |
+| Chhattisgarhi | 0.321 [0.179, 0.413] | 0.071 [0.016, 0.127] | geography 50% / geography 50% |
+
+- Gate passed: English and Hindi 0-shot are well above random (≈0.14).
+- Direction matches Pokharel et al.: few-shot hurts the smallest model. Zero-shot ranks English > Hindi > Hindi-related languages.
+- English 2-shot collapses to "travel" (93%); to check: prompt format, seed/order sensitivity, and whether `calib: cf` removes it.
+- n = 28 gives wide intervals; conclusions wait for the full 204-item run.
+
 ## 2026-12-10 — Smoke-test F1 near zero: biased test slice, not a scoring bug
 
 - `debug_score.py` showed float16 and float32 give finite, near-identical scores, so the earlier NaN diagnosis was **wrong**.
