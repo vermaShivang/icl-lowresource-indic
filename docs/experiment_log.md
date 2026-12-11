@@ -2,6 +2,48 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-11 — Phase 1 full run: replication confirmed; calibration helps but does not rescue few-shot
+
+BLOOM-560M, SIB-200 full test set (n = 204 per language), English prompt and labels, 0-shot (1 run) vs 2 demos per class (seeds 42, 1, 2), with and without contextual calibration. Seed SD of F1: median 0.027, max 0.049. No prompt exceeded the context window (mean 507–696 tokens at 2 per class).
+
+Mean macro F1 (`results/summary_p1.csv`):
+
+| Language | 0-shot | 2/class | 0-shot, calibrated | 2/class, calibrated |
+|---|---|---|---|---|
+| English | **0.444** | 0.091 | 0.366 | 0.361 |
+| Hindi | 0.332 | 0.160 | **0.469** | 0.240 |
+| Bhojpuri | 0.302 | 0.132 | **0.394** | 0.243 |
+| Maithili | 0.293 | 0.155 | **0.342** | 0.270 |
+| Magahi | 0.327 | 0.138 | **0.440** | 0.244 |
+| Awadhi | 0.292 | 0.136 | **0.427** | 0.265 |
+| Chhattisgarhi | **0.368** | 0.130 | 0.365 | 0.255 |
+
+Paired bootstrap, 1,000 resamples of the 204 items (`scripts/paired.py`, `results/paired_p1.csv`):
+
+| Language | 2 vs 0, no calib. | 2 vs 0, calibrated | Calib. effect, 2-shot | Calib. effect, 0-shot |
+|---|---|---|---|---|
+| English | −0.353* | −0.005 | +0.271* | −0.078* |
+| Hindi | −0.172* | −0.229* | +0.080* | +0.137* |
+| Bhojpuri | −0.170* | −0.151* | +0.111* | +0.092* |
+| Maithili | −0.138* | −0.072 (CI upper bound 0.000) | +0.114* | +0.048 |
+| Magahi | −0.189* | −0.196* | +0.106* | +0.113* |
+| Awadhi | −0.156* | −0.162* | +0.129* | +0.135* |
+| Chhattisgarhi | −0.239* | −0.110* | +0.125* | −0.003 |
+
+\* 95% CI excludes zero.
+
+Findings:
+
+1. **Replication confirmed.** Without calibration, 2 demos per class lower macro F1 in all 7 languages (−0.14 to −0.35, all significant), matching Pokharel et al.'s finding for small models.
+2. **Label bias is large.** Uncalibrated runs give one label 38–94% of predictions ("geography" at 0-shot, "travel" at 2-shot); the largest gold class is 25%. Calibration brings this to 18–33%.
+3. **Calibration raises 2-shot F1 in every language** (+0.08 to +0.27, all significant), but **2-shot stays below calibrated 0-shot** in Hindi and four of the five target languages. Only in English does the drop disappear (−0.005); Maithili is borderline. The pilot's candidate finding (calibration turns few-shot from harmful to helpful) is **not supported** at n = 204 with 3 seeds.
+4. **Best setting:** calibrated 0-shot for Hindi, Bhojpuri, Maithili, Magahi and Awadhi; Chhattisgarhi ties between calibrated and plain 0-shot; plain 0-shot for English.
+5. **Hindi transfer:** with calibrated 0-shot the five target languages score 0.34–0.44, close to Hindi's 0.47 and above English's 0.37.
+
+Interpretation: label bias explains part of the few-shot drop but not all of it for this 560M model. Open questions for Phase 3: whether larger and newer small models (1–3B) show the same drop, whether retrieved or Hindi demos help where random same-language demos hurt, and whether fewer demos (1 per class) hurt less.
+
+The pilot entry below (n = 28, one seed) is superseded.
+
 ## 2026-12-11 — English 2-shot collapse is label bias; calibration removes it (n = 28)
 
 Checks on the English 2-shot "travel" 93% result:
@@ -21,7 +63,7 @@ Checks on the English 2-shot "travel" 93% result:
 | Chhattisgarhi | 0.321 | 0.290 | 0.071 | 0.289 |
 
 - With calibration, 2-shot is at or above 0-shot for Bhojpuri, Maithili and Magahi, roughly level for Awadhi and Chhattisgarhi, and below for English and Hindi. Top-prediction share falls to 21–43%.
-- **Candidate finding (not yet supported):** part of the "few-shot hurts small models" effect in Pokharel et al. may be label bias that calibration removes. Needs the full 204-item test set, 3 seeds and more models; intervals at n = 28 overlap heavily.
+- **Candidate finding — not supported by the full run (see 2026-12-11 entry):** part of the "few-shot hurts small models" effect in Pokharel et al. may be label bias that calibration removes. Needs the full 204-item test set, 3 seeds and more models; intervals at n = 28 overlap heavily.
 - Added `configs/p1_calib.yaml`, three seeds in both Phase 1 configs, and `scripts/summarize.py`.
 
 ## 2026-12-10 — Phase 1 smoke test passes the gate (n = 28, 4 per class)

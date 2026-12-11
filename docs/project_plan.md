@@ -6,7 +6,7 @@ Eight phases over roughly eight weeks. Each phase ends with an output; gates mar
 
 - [x] Repository, configs, logging schema, unit tests
 - [x] Candidate languages and models listed (`configs/langs.yaml`, `configs/models.yaml`)
-- [ ] Run `scripts/check_coverage.py` and record which target languages SIB-200 has
+- [x] Run `scripts/check_coverage.py` and record which target languages SIB-200 has (all 7 present)
 - [ ] Fill the seen/unseen table from model cards and papers (`docs/seen_unseen.md`)
 - [ ] Novelty check: 30 minutes on Google Scholar and the ACL Anthology for "small models + Indic dialects + ICL"
 
@@ -14,9 +14,9 @@ Eight phases over roughly eight weeks. Each phase ends with an output; gates mar
 
 ## Phase 1 — Replication (week 1)
 
-- [ ] Smoke test: `scripts/run_icl.py --config configs/replication.yaml --n-test 20`
-- [ ] Full run on BLOOM-560M; optionally BLOOMZ-560M and XGLM-564M
-- [ ] Compare the 0-shot vs 2-shot trend with Pokharel et al. (Fig. 1 and Fig. 7)
+- [x] Smoke test (found and fixed a sorted-test-split sampling bug)
+- [x] Full run on BLOOM-560M, 3 seeds, with and without calibration (BLOOMZ-560M and XGLM-564M still optional)
+- [x] Compare the 0-shot vs 2-shot trend with Pokharel et al.: few-shot hurts in all 7 languages, as they report
 
 **Gate:** English and Hindi F1 clearly above random (≈0.14). If not, debug the pipeline before anything else.
 
