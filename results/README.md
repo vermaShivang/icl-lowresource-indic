@@ -34,3 +34,11 @@ Rows are appended, never overwritten. Re-running a config adds new rows; filter 
 | `secs` | Wall-clock seconds for the run |
 
 Phase 3 run ids add label language and calibration: `p3__<model>__<lang>__k<k>__<strategy>__<label_lang>__<calib>__s<seed>`. The runner skips any run id already logged with the same `n`.
+
+## Fast mode
+
+| File / value | Meaning |
+|---|---|
+| `phase = p3_fast` | Runs from `scripts/run_icl_fast.py` (fixed demo order per seed, cached prefix); never compare directly with `p3` without noting the order difference |
+| `smoke_fast.csv` | Fast-mode smoke test, same settings as `smoke.csv` |
+| `summary_rq*_fast.csv` | Summaries of `p3_fast` runs |

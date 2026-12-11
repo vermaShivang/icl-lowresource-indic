@@ -70,6 +70,22 @@ Results append to `results/runs.csv`; `python scripts/summarize.py --min-n 204` 
 - `notebooks/02_phase1_presentation.ipynb`: presentation-ready Phase 1 walkthrough (data, method, live example, results, charts). Set `MODE` to `load`, `quick` or `full`.
 - `notebooks/01_replication_pokharel.ipynb`: standalone Phase 1 replication without cloning the repo.
 - `notebooks/03_phase2_3_runs.ipynb`: runs Phase 2 and Phase 3 on Colab, pushing results after each model.
+- `notebooks/04_phase3_fast.ipynb`: Phase 3 in fast mode (see below).
+
+## Two ways to run Phase 3
+
+| | Standard | Fast |
+|---|---|---|
+| Script | `scripts/run_icl.py` | `scripts/run_icl_fast.py` |
+| Demo order | Reshuffled per test sentence | Fixed per seed |
+| Demo prefix | Scored 7× per sentence | Computed once per run (KV cache) |
+| Calibration | Extra pass per sentence | Once per run |
+| Results phase | `p3` | `p3_fast` |
+| Use for | Final results (planned on an L4 GPU) | Presentation and quick iteration |
+
+Both read the same configs. The fast script imports the standard script's run planning and adds new files only; `run_icl.py` and `src/icl/scoring.py` are unchanged. Each fast run of a new (model, k) first checks fast against full scoring on 2 sentences and stops on a mismatch.
+
+The code before fast mode was added is tagged `phase3-full-v1-complete-execution-without-any-changes` (commit `c025ae7`).
 
 ## Tests
 

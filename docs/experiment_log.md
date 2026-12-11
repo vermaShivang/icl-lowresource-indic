@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-11 — Standard smoke test too slow; fast mode added alongside
+
+- Standard smoke test (Qwen2.5-1.5B, T4, 28 sentences, 3 languages, `results/smoke.csv`): 9.0 s per sentence, 17.6 s with calibration; prompts reach ~3,400–3,500 tokens for Hindi and Bhojpuri at 4 demos per class, with CUDA out-of-memory retries. Estimated 74 h for RQ1 on one model: not feasible on 80 Colab compute units.
+- Early signal (n = 28, one seed, wide intervals): Qwen2.5-1.5B 0-shot F1 0.73–0.81 vs BLOOM-560M 0.30–0.44; no BLOOM-style few-shot collapse.
+- Decision: keep the standard runner unchanged for a later full run on an L4, and add `scripts/run_icl_fast.py` + `src/icl/fast.py` (fixed demo order per seed, cached prefix, calibration once per run, phase `p3_fast`) for the presentation.
+- Pre-change code tagged `phase3-full-v1-complete-execution-without-any-changes` at `c025ae7` (tag created here; pushing it was blocked from this session, so it is pushed from Colab).
+- Verified with 22 unit tests, including cached vs full scoring on a fake model whose cache mutates in place, and a fake-model run of every strategy. Not yet run on a real model.
+
 ## 2026-12-11 — Phase 2 and 3 code ready (not yet run on a GPU)
 
 - `scripts/fertility.py` now also estimates prompt length at 1/2/4 demos per class and the largest k that fits each model's context.
