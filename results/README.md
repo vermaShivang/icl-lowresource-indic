@@ -42,3 +42,12 @@ Phase 3 run ids add label language and calibration: `p3__<model>__<lang>__k<k>__
 | `phase = p3_fast` | Runs from `scripts/run_icl_fast.py` (fixed demo order per seed, cached prefix); never compare directly with `p3` without noting the order difference |
 | `smoke_fast.csv` | Fast-mode smoke test, same settings as `smoke.csv` |
 | `summary_rq*_fast.csv` | Summaries of `p3_fast` runs |
+
+## Batch calibration
+
+| File / value | Meaning |
+|---|---|
+| `batch_calib_fast.csv` | `scripts/batch_calib.py` output: one row per fast run, recomputed from saved scores; same columns as `runs.csv`, run ids end in `__bc` |
+| `calib = bc` | Batch calibration of uncalibrated scores |
+| `calib = cf+bc` | Batch calibration of N/A-calibrated scores (equal to `bc` for fixed demos) |
+| `summary_rq*_bc.csv` | Batch-calibrated summaries |

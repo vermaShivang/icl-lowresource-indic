@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-12 — BLOOM-560M fast RQ1: recency bias, and batch calibration reverses the few-shot drop
+
+Fast mode (`p3_fast`), BLOOM-560M, 7 languages, k = 0/1/2/4, seeds 42 and 1, n = 204. Safety check max |fast − full| ≤ 0.0004 at every k; calibrated 0-shot reproduces Phase 1 exactly.
+
+- **Uncalibrated:** 90–100% of predictions are "travel" or "geography" at k ≥ 1; mean F1 0.05–0.11 (0-shot 0.34).
+- **N/A calibration:** predictions shift to "sports" (37–95% share). Every fast prompt ends with a "sports" demo: in Python's shuffle of our label-major demo list, the last label of a seed is identical at k = 1, 2, 4 (100% of 2,000 simulated seeds), and seeds 42 and 1 both happen to end with "sports" (≈1/7 chance each; labels are uniform across seeds). Recency bias that N/A calibration does not remove.
+- **Batch calibration** (post hoc, `scripts/batch_calib.py`; subtract each label's mean score over the run's test inputs). Mean macro F1 over 7 languages:
+
+| Setting | 0-shot | k = 1 | k = 2 | k = 4 |
+|---|---|---|---|---|
+| Fast, uncalibrated | 0.337 | 0.048 | 0.076 | 0.111 |
+| Fast, N/A calibration | 0.400 | 0.093 | 0.308 | 0.302 |
+| Fast, batch calibration | 0.491 | 0.273 | 0.525 | 0.607 |
+| Standard (Phase 1), batch calibration | 0.491 | – | 0.248 | – |
+
+- Batch-calibrated, change vs batch-calibrated 0-shot per language: k = 4 is higher in all 7 (+0.07 to +0.15); k = 2 is about level (−0.005 to +0.12; Hindi and Magahi ≈ 0); k = 1 is lower in all 7 (−0.16 to −0.25).
+- In standard mode each sentence has its own demo order and so its own bias, which one batch mean cannot remove; there batch calibration does not help (k = 2: 0.248).
+- Interpretation (tentative: one model, two seeds sharing a last label): much of BLOOM's few-shot drop comes from order-dependent bias, not from failing to use the demos.
+- Caveats: batch calibration uses unlabelled test inputs and assumes roughly balanced classes (SIB-200 test: 8–25% per class). For fixed demos, `cf+bc` equals `bc` exactly (checked: 49 pairs, max difference 0).
+- Decisions: remaining fast runs use seeds 42, 3, 4 (last demo labels sports, health, politics); notebook 04 adds batch-calibrated summaries. Fast code before this change is tagged `phase3-fast-v1-before-batch-calibration` (commit `b5618dd`).
+
 ## 2026-12-11 — Fast-mode smoke test: identical scoring, ~65x faster
 
 - `results/smoke_fast.csv` vs `results/smoke.csv` (Qwen2.5-1.5B, T4, 28 sentences, English/Hindi/Bhojpuri): safety check max |fast − full| = 0.00003–0.00005; 0-shot F1 identical in all 6 rows. Total time 149 min standard vs about 2.3 min fast.

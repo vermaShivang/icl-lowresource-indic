@@ -87,6 +87,8 @@ Both read the same configs. The fast script imports the standard script's run pl
 
 The code before fast mode was added is tagged `phase3-full-v1-complete-execution-without-any-changes` (commit `c025ae7`).
 
+Fast-mode runs can also be scored with **batch calibration** after the fact (`scripts/batch_calib.py`, no model runs): each label's mean score over a run's test inputs is subtracted before the argmax, which removes any bias that is constant within a fixed prompt. The fast-mode code before this was added is tagged `phase3-fast-v1-before-batch-calibration` (commit `b5618dd`).
+
 ## Tests
 
 ```bash
