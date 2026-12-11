@@ -27,8 +27,8 @@ Does few-shot in-context learning (ICL) help or hurt **small language models (�
 |---|---|---|
 | 0 | Setup and scoping: languages, models, seen/unseen table, logging | Mostly done — all 7 languages present in SIB-200; seen/unseen table still unverified |
 | 1 | Replicate Pokharel et al. (BLOOM-560M, 0 vs 2 shots per class), with and without calibration | **Done** — few-shot hurts in all 7 languages; calibration helps but calibrated 0-shot stays best (see `docs/experiment_log.md`) |
-| 2 | Tokenizer fertility per model and language | Code ready, not yet run |
-| 3 | Core ICL experiments (RQ1–RQ3) | Not started |
+| 2 | Tokenizer fertility and demo fit per model and language | Code ready (`notebooks/03_phase2_3_runs.ipynb`), not yet run |
+| 3 | Core ICL experiments (RQ1–RQ3): shots, demo source (Hindi/English/mixed/retrieved), label language | Code and configs ready, not yet run |
 | 4 | Ablations: label correctness, prompt language (RQ4) | Not started |
 | 5 | Baselines: majority, XLM-R, translate-test, LoRA (RQ5) | Not started |
 | 6 | Analysis: heatmaps, bootstrap CIs, error analysis | Not started |
@@ -61,6 +61,7 @@ python scripts/check_coverage.py                       # Phase 0: which language
 python scripts/fertility.py --config configs/models.yaml   # Phase 2
 python scripts/run_icl.py --config configs/replication.yaml --n-test 20   # Phase 1 smoke test
 python scripts/run_icl.py --config configs/replication.yaml               # Phase 1 full run
+python scripts/run_icl.py --config configs/rq1_shots.yaml --models Qwen/Qwen2.5-1.5B   # Phase 3 (resumable)
 ```
 
 Results append to `results/runs.csv`; `python scripts/summarize.py --min-n 204` prints the language × (calibration, k) table and `python scripts/paired.py` gives paired bootstrap CIs for the key differences.
@@ -68,6 +69,7 @@ Results append to `results/runs.csv`; `python scripts/summarize.py --min-n 204` 
 **Notebooks**
 - `notebooks/02_phase1_presentation.ipynb`: presentation-ready Phase 1 walkthrough (data, method, live example, results, charts). Set `MODE` to `load`, `quick` or `full`.
 - `notebooks/01_replication_pokharel.ipynb`: standalone Phase 1 replication without cloning the repo.
+- `notebooks/03_phase2_3_runs.ipynb`: runs Phase 2 and Phase 3 on Colab, pushing results after each model.
 
 ## Tests
 

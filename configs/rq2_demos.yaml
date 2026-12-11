@@ -1,0 +1,17 @@
+# Phase 3, RQ2: which demos help the Hindi-related languages?
+# Same sentence ids in different languages (random / hindi / english / mixed),
+# or the most similar train sentences per class (retrieved, multilingual-e5).
+# Calibrated only: calibrated 0-shot was the best Phase 1 setting.
+
+name: p3
+models: [Qwen/Qwen2.5-1.5B, sarvamai/sarvam-1]
+langs: [hin_Deva, bho_Deva, mai_Deva, mag_Deva, awa_Deva, hne_Deva]
+shots: [0, 2]
+strategies: [random, hindi, english, mixed, retrieved]
+label_langs: [en]
+calibs: [cf]
+seeds: [42, 1]
+retriever: intfloat/multilingual-e5-base
+norm: sum
+dtype: float32
+batch: 7

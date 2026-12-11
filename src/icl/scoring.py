@@ -30,9 +30,13 @@ def load_model(name, dev=None, dtype="float32"):
     return tok, mdl, dev
 
 
+def ctx_from_config(c):
+    return (getattr(c, "max_position_embeddings", None) or getattr(c, "seq_length", None)
+            or getattr(c, "n_positions", None) or 2048)
+
+
 def ctx_len(mdl):
-    c = mdl.config
-    return getattr(c, "max_position_embeddings", None) or getattr(c, "seq_length", None) or 2048
+    return ctx_from_config(mdl.config)
 
 
 @torch.no_grad()

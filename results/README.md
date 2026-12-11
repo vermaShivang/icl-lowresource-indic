@@ -22,3 +22,15 @@
 | `avg_tok`, `over_ctx` | Mean prompt length in tokens; items whose prompt exceeded the context window |
 
 Rows are appended, never overwritten. Re-running a config adds new rows; filter by `ts` or `git_sha`.
+
+## Phase 2 and 3 additions
+
+| File / column | Meaning |
+|---|---|
+| `fertility.csv` | Adds `demo_tok` (tokens per formatted demo), `prompt_k1/k2/k4` (estimated prompt tokens), `ctx`, `max_k` (demos per class that fit) |
+| `smoke.csv` | Smoke-test runs (28 sentences); kept out of `runs.csv` |
+| `summary_rq1.csv` … `summary_rq3.csv` | Pivot tables written by `scripts/summarize.py` |
+| `strategy` | `none` (0-shot, Phase 3), `random` (test language), `hindi`, `english`, `mixed` (Hindi + English), `retrieved` (most similar per class). Phase 1 0-shot rows say `random`. |
+| `secs` | Wall-clock seconds for the run |
+
+Phase 3 run ids add label language and calibration: `p3__<model>__<lang>__k<k>__<strategy>__<label_lang>__<calib>__s<seed>`. The runner skips any run id already logged with the same `n`.

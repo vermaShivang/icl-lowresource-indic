@@ -13,6 +13,7 @@ venv/
 
 # model weights, caches, large outputs
 hf_cache/
+.cache/
 models/
 checkpoints/
 wandb/

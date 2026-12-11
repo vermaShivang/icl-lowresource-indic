@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-11 — Phase 2 and 3 code ready (not yet run on a GPU)
+
+- `scripts/fertility.py` now also estimates prompt length at 1/2/4 demos per class and the largest k that fits each model's context.
+- Phase 3 runner: demo strategies `random`, `hindi`, `english`, `mixed`, `retrieved` (multilingual-e5, top-k per class); lists of label languages and calibration settings; finished runs are skipped, so interrupted Colab sessions resume; per-run time logged; old CSV headers migrate safely.
+- Configs `rq1_shots.yaml` (0/1/2/4 per class, 4 models), `rq2_demos.yaml` (demo source, k = 2, calibrated), `rq3_labels.yaml` (English vs Hindi labels). All use phase name `p3`, so a run shared by two configs runs once.
+- `summarize.py` takes filters, custom pivots and `--delta` (F1 minus the matching 0-shot); on Phase 1 data it reproduces −0.353 / −0.005 for English.
+- Verified here with unit tests (17 passing) and a fake-model run over every strategy; real models still to run via `notebooks/03_phase2_3_runs.ipynb`.
+
 ## 2026-12-11 — Phase 1 full run: replication confirmed; calibration helps but does not rescue few-shot
 
 BLOOM-560M, SIB-200 full test set (n = 204 per language), English prompt and labels, 0-shot (1 run) vs 2 demos per class (seeds 42, 1, 2), with and without contextual calibration. Seed SD of F1: median 0.027, max 0.049. No prompt exceeded the context window (mean 507–696 tokens at 2 per class).

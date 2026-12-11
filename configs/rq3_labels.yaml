@@ -1,0 +1,15 @@
+# Phase 3, RQ3: English vs Hindi label words (configs/labels.yaml).
+# Hindi labels are longer in tokens; calibration offsets part of that length bias.
+# Check the Hindi wording with a native speaker before the final run.
+
+name: p3
+models: [Qwen/Qwen2.5-1.5B, sarvamai/sarvam-1]
+langs: [eng_Latn, hin_Deva, bho_Deva, mai_Deva, mag_Deva, awa_Deva, hne_Deva]
+shots: [0, 2]
+strategies: [random]
+label_langs: [en, hi]
+calibs: [cf]
+seeds: [42]
+norm: sum
+dtype: float32
+batch: 7

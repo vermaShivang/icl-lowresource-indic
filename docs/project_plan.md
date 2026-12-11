@@ -22,17 +22,19 @@ Eight phases over roughly eight weeks. Each phase ends with an output; gates mar
 
 ## Phase 2 — Data analysis (weeks 1–2)
 
-- [ ] `scripts/fertility.py` for all models
+- [x] `scripts/fertility.py` extended with demo-fit estimates (prompt tokens at k = 1/2/4, max k)
+- [ ] Run it for BLOOM-560M, Qwen2.5 1.5B/3B, Sarvam-1
 - [ ] How many demos fit in each model's context window per language
 
 **Output:** fertility table.
 
 ## Phase 3 — Core ICL experiments (weeks 2–3) — RQ1–RQ3
 
-- [ ] Shots: 0, 1, 2, 4 per class (as far as the context allows)
-- [ ] Demo strategies: random (target language), retrieved (LaBSE or multilingual-e5), Hindi demos for dialect test items, mixed Hindi + English
-- [ ] Label language: English vs Hindi (`configs/labels.yaml`; native-speaker check first)
-- [ ] Random-demo runs on 3 seeds
+- [x] Code: demo strategies (`src/icl/demos.py`), retrieval (`src/icl/retrieve.py`), resumable runner, configs `rq1_shots.yaml`, `rq2_demos.yaml`, `rq3_labels.yaml`
+- [ ] RQ1 runs: shots 0, 1, 2, 4 per class, 4 models, with and without calibration
+- [ ] RQ2 runs: random (target language), Hindi, English, mixed Hindi + English, retrieved (multilingual-e5)
+- [ ] RQ3 runs: English vs Hindi labels (`configs/labels.yaml`; native-speaker check first)
+- [ ] Seeds 42 and 1 for every k > 0 run (Phase 1 seed SD was small, so 2 seeds instead of 3)
 
 **Output:** main results table.
 
