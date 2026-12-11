@@ -1,0 +1,10 @@
+calib,,cf,cf,cf,none,none,none
+k,,0,2,d2-0,0,2,d2-0
+model,lang,,,,,,
+bigscience/bloom-560m,eng_Latn,0.3661,0.3612,-0.0049,0.444,0.0907,-0.3533
+bigscience/bloom-560m,hin_Deva,0.4689,0.2395,-0.2294,0.3319,0.1596,-0.1723
+bigscience/bloom-560m,bho_Deva,0.3939,0.2431,-0.1508,0.3024,0.1325,-0.1699
+bigscience/bloom-560m,mai_Deva,0.3415,0.2696,-0.0719,0.2932,0.1555,-0.1377
+bigscience/bloom-560m,mag_Deva,0.44,0.2438,-0.1962,0.3272,0.138,-0.1892
+bigscience/bloom-560m,awa_Deva,0.4267,0.2647,-0.162,0.2916,0.1356,-0.156
+bigscience/bloom-560m,hne_Deva,0.365,0.2549,-0.1101,0.3681,0.1296,-0.2385
