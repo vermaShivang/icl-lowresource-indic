@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-11 — Fast-mode smoke test: identical scoring, ~65x faster
+
+- `results/smoke_fast.csv` vs `results/smoke.csv` (Qwen2.5-1.5B, T4, 28 sentences, English/Hindi/Bhojpuri): safety check max |fast − full| = 0.00003–0.00005; 0-shot F1 identical in all 6 rows. Total time 149 min standard vs about 2.3 min fast.
+- At k > 0, fast minus standard F1 ranges −0.16 to +0.10 (mean about −0.02): the demo-order difference, large at n = 28.
+- transformers 5.x on Colab warned that `past_key_values` is deprecated (removed in 5.40) in favour of `cache`. `src/icl/fast.py` now picks whichever argument the installed version takes and reads the cache under either name; standard mode never passes a cache and is unaffected.
+
 ## 2026-12-11 — Standard smoke test too slow; fast mode added alongside
 
 - Standard smoke test (Qwen2.5-1.5B, T4, 28 sentences, 3 languages, `results/smoke.csv`): 9.0 s per sentence, 17.6 s with calibration; prompts reach ~3,400–3,500 tokens for Hindi and Bhojpuri at 4 demos per class, with CUDA out-of-memory retries. Estimated 74 h for RQ1 on one model: not feasible on 80 Colab compute units.

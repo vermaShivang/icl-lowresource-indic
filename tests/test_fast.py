@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from icl.fast import Cached, check, order, prefix
+from icl.fast import Cached, cache_kw, check, get_cache, order, prefix
 from icl.prompts import build, fmt
 
 V = 50
@@ -71,9 +71,16 @@ def full_score(prompt, labels):
     return out
 
 
-def cached():
+class NewModel(Model):                            # transformers 5.x style: cache= in, .cache out
+    def __call__(self, input_ids, cache=None, use_cache=True):
+        o = Model.__call__(self, input_ids, past_key_values=cache, use_cache=use_cache)
+        return types.SimpleNamespace(logits=o.logits, cache=o.past_key_values)
+
+
+def cached(mdl=None):
     c = Cached.__new__(Cached)
-    c.t, c.tok, c.mdl, c.dev = fake_torch, Tok(), Model(), None
+    c.t, c.tok, c.mdl, c.dev = fake_torch, Tok(), mdl or Model(), None
+    c.kw = cache_kw(c.mdl)
     c.pt = c.pids = c.cache = None
     return c
 
@@ -130,3 +137,15 @@ def test_fast_script_names_phase_and_reuses_plan():
              label_langs=["en"], calibs=["cf"])
     ids = [t[-1] for t in mod.plan(c, ["bho_Deva"], set(), {"bho_Deva": 204}, False)]
     assert ids == ["p3_fast__m__bho_Deva__k0__none__en__cf__s42", "p3_fast__m__bho_Deva__k2__random__en__cf__s42"]
+
+
+def test_cache_argument_name_old_and_new_api():
+    assert cache_kw(Model()) == "past_key_values" and cache_kw(NewModel()) == "cache"
+    assert get_cache(types.SimpleNamespace(cache=[1], past_key_values=None)) == [1]
+    assert get_cache(types.SimpleNamespace(past_key_values=[2])) == [2]
+    labs = list(VERB.values())
+    for m in (Model(), NewModel()):
+        c = cached(m)
+        c.set_prefix(prefix(order(DEMOS, 3), VERB))
+        for x in ["q one", "q two"]:
+            assert np.allclose(c.score(x, labs), full_score(c.pt + fmt(x), labs))

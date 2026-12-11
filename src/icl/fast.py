@@ -11,6 +11,7 @@ check() compares the two on a few sentences at run time.
 """
 
 import copy
+import inspect
 import random
 
 from icl.prompts import fmt, head
@@ -28,25 +29,48 @@ def prefix(demos, verb):
     return head(verb) + "".join(fmt(r["text"], verb[r["category"]]) for r in demos)
 
 
+def cache_kw(mdl):
+    """Name of the forward() argument that takes a KV cache.
+
+    transformers 5.x renamed past_key_values -> cache (the old name is removed in 5.40);
+    older versions only know past_key_values.
+    """
+    try:
+        ps = inspect.signature(getattr(mdl, "forward", mdl)).parameters
+    except (TypeError, ValueError):
+        return "past_key_values"
+    return "cache" if "cache" in ps else "past_key_values"
+
+
+def get_cache(out):
+    """The KV cache from a model output, under its new or old name."""
+    for name in ("cache", "past_key_values"):
+        c = getattr(out, name, None)
+        if c is not None:
+            return c
+    raise AttributeError("model output has no cache (cache / past_key_values)")
+
+
 class Cached:
     """Score labels after a cached prefix. Use set_prefix() once per demo set, then score()."""
 
     def __init__(self, tok, mdl, dev):
         import torch
         self.t, self.tok, self.mdl, self.dev = torch, tok, mdl, dev
+        self.kw = cache_kw(mdl)
         self.pt = self.pids = self.cache = None
 
     def _run(self, ids, cache):
         t = self.t
-        out = self.mdl(input_ids=t.tensor([ids], device=self.dev), past_key_values=cache, use_cache=True)
-        return out.logits[0].float().log_softmax(-1), out.past_key_values
+        out = self.mdl(input_ids=t.tensor([ids], device=self.dev), use_cache=True, **{self.kw: cache})
+        return out.logits[0].float().log_softmax(-1), get_cache(out)
 
     def set_prefix(self, text):
         with self.t.no_grad():
             self.pt = text
             self.pids = self.tok(text)["input_ids"]
             out = self.mdl(input_ids=self.t.tensor([self.pids], device=self.dev), use_cache=True)
-            self.cache = out.past_key_values
+            self.cache = get_cache(out)
 
     def score(self, x, labels, norm="sum"):
         """Label log-probs for query x, or None if the query does not tokenise as a clean suffix."""
