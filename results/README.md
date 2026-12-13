@@ -55,3 +55,7 @@ Phase 3 run ids add label language and calibration: `p3__<model>__<lang>__k<k>__
 ## Phase 3 significance tests
 
 `paired_p3.csv` (`scripts/paired_p3.py`): paired bootstrap for RQ1 (k vs 0-shot), CAL (batch vs no calibration), RQ2 (demo source vs random) and RQ3 (Hindi vs English labels). One row per language plus a `mean of N` row; `delta`, 95% CI (`lo`, `hi`), `sig` = `*` when the CI excludes 0; `seeds_a` / `seeds_b` = seeds averaged on each side. No multiple-comparison correction.
+
+## Figures
+
+`figures/p3_fig*.png`: Phase 3 presentation figures, drawn by `notebooks/05_phase3_presentation.ipynb` from `runs.csv`, `batch_calib_fast.csv` and `paired_p3.csv` (seeds 42, 3, 4). Sized for a 16:9 slide.

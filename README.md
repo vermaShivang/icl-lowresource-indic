@@ -71,6 +71,7 @@ Results append to `results/runs.csv`; `python scripts/summarize.py --min-n 204` 
 - `notebooks/01_replication_pokharel.ipynb`: standalone Phase 1 replication without cloning the repo.
 - `notebooks/03_phase2_3_runs.ipynb`: runs Phase 2 and Phase 3 on Colab, pushing results after each model.
 - `notebooks/04_phase3_fast.ipynb`: Phase 3 in fast mode (see below).
+- `notebooks/05_phase3_presentation.ipynb`: presentation-ready Phase 3 walkthrough (design, method, RQ1–RQ3 figures, significance table, findings). Reads saved results only; optional live demo runs in a temporary copy. Figures in `results/figures/`.
 
 ## Two ways to run Phase 3
 
