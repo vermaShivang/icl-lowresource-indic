@@ -51,3 +51,7 @@ Phase 3 run ids add label language and calibration: `p3__<model>__<lang>__k<k>__
 | `calib = bc` | Batch calibration of uncalibrated scores |
 | `calib = cf+bc` | Batch calibration of N/A-calibrated scores (equal to `bc` for fixed demos) |
 | `summary_rq*_bc.csv` | Batch-calibrated summaries |
+
+## Phase 3 significance tests
+
+`paired_p3.csv` (`scripts/paired_p3.py`): paired bootstrap for RQ1 (k vs 0-shot), CAL (batch vs no calibration), RQ2 (demo source vs random) and RQ3 (Hindi vs English labels). One row per language plus a `mean of N` row; `delta`, 95% CI (`lo`, `hi`), `sig` = `*` when the CI excludes 0; `seeds_a` / `seeds_b` = seeds averaged on each side. No multiple-comparison correction.

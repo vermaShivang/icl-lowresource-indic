@@ -27,8 +27,8 @@ Does few-shot in-context learning (ICL) help or hurt **small language models (�
 |---|---|---|
 | 0 | Setup and scoping: languages, models, seen/unseen table, logging | Mostly done — all 7 languages present in SIB-200; seen/unseen table still unverified |
 | 1 | Replicate Pokharel et al. (BLOOM-560M, 0 vs 2 shots per class), with and without calibration | **Done** — few-shot hurts in all 7 languages; calibration helps but calibrated 0-shot stays best (see `docs/experiment_log.md`) |
-| 2 | Tokenizer fertility and demo fit per model and language | Code ready (`notebooks/03_phase2_3_runs.ipynb`), not yet run |
-| 3 | Core ICL experiments (RQ1–RQ3): shots, demo source (Hindi/English/mixed/retrieved), label language | Code and configs ready, not yet run |
+| 2 | Tokenizer fertility and demo fit per model and language | Done (`results/fertility.csv`) |
+| 3 | Core ICL experiments (RQ1–RQ3): shots, demo source (Hindi/English/mixed/retrieved), label language | Fast mode **done** (4 models, 3 seeds, paired tests in `results/paired_p3.csv`); standard-mode check pending |
 | 4 | Ablations: label correctness, prompt language (RQ4) | Not started |
 | 5 | Baselines: majority, XLM-R, translate-test, LoRA (RQ5) | Not started |
 | 6 | Analysis: heatmaps, bootstrap CIs, error analysis | Not started |

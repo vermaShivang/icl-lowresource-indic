@@ -2,6 +2,43 @@
 
 Newest first. One entry per working session: what ran, what it showed, what changed.
 
+## 2026-12-13 — Phase 3 fast runs complete (RQ1–RQ3) with paired bootstrap tests
+
+796 fast-mode runs (`p3_fast`): BLOOM-560M, Qwen2.5-1.5B, Sarvam-1 (2B), Qwen2.5-3B; seeds 42, 3, 4 (BLOOM also seed 1, excluded below); n = 204 per language; no prompt over the context window. Batch calibration recomputed post hoc (`results/batch_calib_fast.csv`). Tests: `scripts/paired_p3.py` → `results/paired_p3.csv` (paired bootstrap over items, 1,000 resamples; mean over languages and per language). 68 comparisons, no multiple-comparison correction: treat CIs that only just exclude 0 as weak.
+
+**RQ1 — mean macro F1 over 7 languages (seeds 42/3/4)**
+
+| Model | Calibration | 0-shot | k = 1 | k = 2 | k = 4 |
+|---|---|---|---|---|---|
+| BLOOM-560M | none | 0.337 | 0.061 | 0.108 | 0.094 |
+| BLOOM-560M | batch | 0.491 | 0.242 | 0.542 | 0.609 |
+| Qwen2.5-1.5B | none | 0.700 | 0.700 | 0.706 | 0.728 |
+| Qwen2.5-1.5B | batch | 0.687 | 0.659 | 0.687 | 0.696 |
+| Sarvam-1 | none | 0.690 | 0.664 | 0.729 | 0.779 |
+| Sarvam-1 | batch | 0.765 | 0.776 | 0.775 | 0.783 |
+| Qwen2.5-3B | none | 0.736 | 0.757 | 0.766 | 0.791 |
+| Qwen2.5-3B | batch | 0.756 | 0.769 | 0.771 | 0.779 |
+
+Change vs 0-shot, mean over 7 languages [95% CI]:
+- BLOOM-560M: uncalibrated and N/A-calibrated few-shot lower at every k (−0.12 to −0.31, all significant). Batch-calibrated k = 2 +0.050 [0.026, 0.074], k = 4 +0.118 [0.093, 0.145] (significant in all 7 languages); k = 1 −0.249.
+- Qwen2.5-1.5B: uncalibrated k = 4 +0.028 [0.005, 0.048]; N/A-calibrated k = 2/4 +0.05/+0.06; batch-calibrated no gain (k = 4 +0.008, n.s.).
+- Sarvam-1: uncalibrated k = 4 +0.088 [0.069, 0.110]; N/A-calibrated +0.10 to +0.13 (its N/A-calibrated 0-shot is low, 0.637); batch-calibrated no significant gain.
+- Qwen2.5-3B: uncalibrated k = 4 +0.054 [0.036, 0.072]; N/A calibration makes few-shot worse (−0.03 to −0.06); batch-calibrated k = 4 +0.023 [0.007, 0.040].
+- Batch vs no calibration: large gain for BLOOM (+0.15 at 0-shot, +0.52 at k = 4), +0.075 for Sarvam-1 at 0-shot, none or slightly negative for the Qwen models.
+- Per-language effects for the three larger models are mostly not significant on their own (n = 204); the mean over languages is where they show.
+- Target languages sit close to Hindi: e.g. Qwen2.5-3B uncalibrated k = 4: Hindi 0.79, Bhojpuri 0.76, Maithili 0.79, Magahi 0.81, Awadhi 0.77, Chhattisgarhi 0.78.
+
+**RQ2 — demo source vs same-language random demos, k = 2 (Qwen2.5-1.5B, Sarvam-1)**
+- Qwen2.5-1.5B, N/A-calibrated: English demos −0.147 [−0.166, −0.130]; retrieved +0.056 [0.039, 0.072]; Hindi −0.005 (n.s.); mixed −0.016 (weak). Batch-calibrated: only retrieved differs, +0.041 [0.025, 0.057].
+- Sarvam-1: no demo source differs meaningfully (all within ±0.016).
+- Hindi demos are no better than demos in the target language.
+
+**RQ3 — Hindi vs English label words**
+- Qwen2.5-1.5B: Hindi labels much worse: 0-shot −0.40 (N/A) / −0.33 (batch); k = 2 −0.20 / −0.16; significant in all 7 languages.
+- Sarvam-1: small effects: 0-shot +0.013 (n.s., N/A) / −0.058 (batch); k = 2 −0.036 / −0.024.
+
+**Takeaways (fast mode, to be checked in standard mode):** the few-shot drop is specific to the weakest model and mostly a calibration effect; for 1.5–3B models a few demos help a little; the best calibration depends on the model; Sarvam-1 (2B, Indic) matches Qwen2.5-3B and is robust to demo source and label language; Hindi label words hurt Qwen2.5-1.5B badly.
+
 ## 2026-12-12 — BLOOM-560M fast RQ1: recency bias, and batch calibration reverses the few-shot drop
 
 Fast mode (`p3_fast`), BLOOM-560M, 7 languages, k = 0/1/2/4, seeds 42 and 1, n = 204. Safety check max |fast − full| ≤ 0.0004 at every k; calibrated 0-shot reproduces Phase 1 exactly.
